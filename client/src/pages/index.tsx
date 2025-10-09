@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { FaTwitter, FaHashtag, FaRegBell, FaRegEnvelope, FaRegBookmark, FaMoneyBill } from "react-icons/fa";
 import { FaRegUser } from "react-icons/fa6";
 import { RiHome7Line } from "react-icons/ri";
 import FeedCard from "../../components/FeedCard";
 import { CiCircleMore } from "react-icons/ci";
+import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
+import toast from "react-hot-toast";
+import { graphqlClient } from "../../clients/api";
+import { verifyGoogleTokenQuery } from "../../graphql/query/user";
 
 interface TwitterSidebarButtons {
   title: string;
@@ -46,6 +50,20 @@ const sideBarMenuItems: TwitterSidebarButtons[] = [
 ]
 
 export default function Home() {
+  const handleLoginWithGoogle = useCallback(async (cred: CredentialResponse) => {
+     // Logic to handle Google login
+     const googleToken = cred.credential;
+     if(!googleToken) {
+      toast.error("Google token not found...") 
+      return
+    }
+     const {verifyGoogleToken}  = await graphqlClient.request(verifyGoogleTokenQuery, { token: googleToken });
+     console.log("verified token ==> ",verifyGoogleToken);
+     toast.success("Google login successful!")
+     if(verifyGoogleToken) {
+      window.localStorage.setItem("__twitter_token__", googleToken);
+     }
+    },[])
   return (
     <div>
       <div className="grid grid-cols-12 h-screen w-screen px-56">
@@ -69,7 +87,12 @@ export default function Home() {
         <div className="col-span-6 border-r-[1px] border-l-[1px] h-screen overflow-scroll border-gray-700">
           <FeedCard />
         </div>
-        <div className="col-span-3"></div>
+        <div className="col-span-3 p-4">
+          <div className= "bg-gray-800 rounded-lg p-4 ">
+            <h1 className="my-4 text-xl">New to twitter ??</h1>
+            <GoogleLogin onSuccess={(cred) => handleLoginWithGoogle(cred)}></GoogleLogin>
+          </div>
+        </div>
       </div>
     </div>
   );

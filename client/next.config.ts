@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactStrictMode: true,
   images: {
-    remotePatterns: [new URL('https://cdn.jsdelivr.net/')],
+    domains: ['cdn.jsdelivr.net'],
   },
 };
 
